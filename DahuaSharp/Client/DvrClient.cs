@@ -6,7 +6,7 @@ using System.Text;
 
 namespace DahuaSharp
 {
-    public class DvrClient
+    public class DvrClient : IDisposable
     {
         public String Host { get; private set; }
         public int Port { get; private set; }
@@ -14,6 +14,7 @@ namespace DahuaSharp
         private TcpClient _Client;
         private NetworkStream _NStream;
         private int _LoginId;
+        private bool _Disposed;
 
         public DvrClient(String host, int port = 37777)
         {
@@ -99,6 +100,14 @@ namespace DahuaSharp
                 _Client.ReceiveTimeout = value;
                 _Client.SendTimeout = value;
             }
+        }
+
+        public void Dispose()
+        {
+            if (_Disposed) return;
+            _Disposed = true;
+            _NStream?.Dispose();
+            _Client?.Dispose();
         }
     }
 }
