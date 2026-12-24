@@ -58,18 +58,36 @@ namespace DahuaSharp.Streaming
         }
 
         /// <summary>
-        /// Builds the 0x11 RealPlay start/stop request for live DHAV streaming over TCP 37777.
+        /// Builds the 0x11 RealPlay start/stop request sent on the control connection for live DHAV streaming
+        /// (verified against dhnetsdk.dll 0x1009af6c and live Intelbras MHDX 1116 V4.000).
+        /// Header[3]=0x01, Header[8+channel]=0x01 (start) / 0x00 (stop), ExtraData[16] carries per-channel streamType.
         /// </summary>
         public static DvripFrame BuildRealPlayFrame(
             byte channel,
             bool start,
             DvripStreamType streamType = DvripStreamType.Main)
         {
-            var frame = new DvripFrame(DvripCommand.RealPlay);
-            frame.SetHeaderByte(8, channel);
-            frame.SetHeaderByte(9, start ? (byte)0x00 : (byte)0x01);
-            frame.SetHeaderByte(10, (byte)streamType);
-            frame.SetHeaderByte(12, 0x01);
+            if (channel >= 16)
+            {
+                // Channels 0..15 map directly into header[8..23]; extended channels use ExtraData map
+                var extLarge = new byte[channel + 1];
+                extLarge[channel] = (byte)streamType;
+                var frameLarge = new DvripFrame(DvripCommand.RealPlay, extLarge);
+                frameLarge.SetHeaderByte(3, 0x01);
+                frameLarge.SetHeaderByte(8, start ? (byte)0x01 : (byte)0x00);
+                frameLarge.SetHeaderByte(9, channel);
+                return frameLarge;
+            }
+
+            byte[] extra = streamType == DvripStreamType.Main ? Array.Empty<byte>() : new byte[16];
+            if (extra.Length > 0)
+            {
+                extra[channel] = (byte)streamType;
+            }
+
+            var frame = new DvripFrame(DvripCommand.RealPlay, extra);
+            frame.SetHeaderByte(3, 0x01);
+            frame.SetHeaderByte(8 + channel, start ? (byte)0x01 : (byte)0x00);
             return frame;
         }
     }

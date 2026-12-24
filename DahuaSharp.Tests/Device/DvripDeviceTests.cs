@@ -83,6 +83,18 @@ namespace DahuaSharp.Tests.Device
         }
 
         [Fact]
+        public void ParseGetTimeResponse_RealMHDX1116Capture_DecodesSixByteClock()
+        {
+            // Real 0x24 response captured from Intelbras MHDX 1116 V4.000: 1a 0c 18 0b 1b 37 -> 2026-12-24 11:27:55
+            var frame = new DvripFrame(DvripCommand.TimeManager);
+            frame.SetHeaderByte(3, 0x68);
+            frame.SetHeaderBytes(16, new byte[] { 0x1a, 0x0c, 0x18, 0x0b, 0x1b, 0x37 });
+
+            DateTime parsed = DvripDeviceProtocol.ParseGetTimeResponse(frame);
+            Assert.Equal(new DateTime(2026, 12, 24, 11, 27, 55), parsed);
+        }
+
+        [Fact]
         public void BuildModifyChannelTitlesFrame_Enforces256ByteFirmwareLimit()
         {
             string tooLong = new string('A', 257);
@@ -137,19 +149,19 @@ namespace DahuaSharp.Tests.Device
                     Assert.Equal("Portaria&&Fundos&&", req4.GetExtraDataString(Encoding.UTF8));
                     await new DvripFrame(DvripCommand.ModifyChannelTitle).WriteToAsync(stream);
 
-                    // 5. GetTime (0x24 sub 0x00)
+                    // 5. GetTime (0x24 sub 0x00) - verified 6-byte MHDX 1116 format at header[16..21]
                     var req5 = await DvripFrame.ReadFromAsync(stream);
                     Assert.Equal(DvripCommand.TimeManager, req5.Command);
                     Assert.Equal(0x00, req5.GetHeaderByte(8));
-                    var resp5 = new DvripFrame(DvripCommand.TimeManager);
-                    resp5.SetHeaderUInt32(16, DahuaTimeCodec.Encode(expectedTime));
+                    var resp5 = DvripDeviceProtocol.BuildSetTimeFrame(expectedTime);
+                    resp5.SetHeaderByte(8, 0x00);
                     await resp5.WriteToAsync(stream);
 
                     // 6. SetTime (0x24 sub 0x01)
                     var req6 = await DvripFrame.ReadFromAsync(stream);
                     Assert.Equal(DvripCommand.TimeManager, req6.Command);
                     Assert.Equal(0x01, req6.GetHeaderByte(8));
-                    Assert.Equal(newTime, DahuaTimeCodec.Decode(req6.GetHeaderUInt32(16)));
+                    Assert.Equal(newTime, DvripDeviceProtocol.ParseGetTimeResponse(req6));
                     await new DvripFrame(DvripCommand.TimeManager).WriteToAsync(stream);
 
                     // 7. Reboot (0x60 sub 0x00)

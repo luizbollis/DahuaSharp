@@ -146,9 +146,20 @@ namespace DahuaSharp.Device
 
         public static DvripFrame BuildSetTimeFrame(DateTime dateTime)
         {
+            if (dateTime.Year < DahuaTimeCodec.BaseYear || dateTime.Year > DahuaTimeCodec.MaxYear)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dateTime));
+            }
+
+            // Verified live on Intelbras MHDX 1116 V4.000: header[16..21] = [year-2000, month, day, hour, minute, second]
             var frame = new DvripFrame(DvripCommand.TimeManager);
             frame.SetHeaderByte(8, 0x01); // set time
-            frame.SetHeaderUInt32(16, DahuaTimeCodec.Encode(dateTime));
+            frame.SetHeaderByte(16, (byte)(dateTime.Year - DahuaTimeCodec.BaseYear));
+            frame.SetHeaderByte(17, (byte)dateTime.Month);
+            frame.SetHeaderByte(18, (byte)dateTime.Day);
+            frame.SetHeaderByte(19, (byte)dateTime.Hour);
+            frame.SetHeaderByte(20, (byte)dateTime.Minute);
+            frame.SetHeaderByte(21, (byte)dateTime.Second);
             return frame;
         }
 
@@ -161,6 +172,22 @@ namespace DahuaSharp.Device
                     $"Expected TimeManager response (0x24/0x34), but received 0x{frame.RawCommand:x2}.");
             }
 
+            // Primary format (verified live on Intelbras MHDX 1116 V4.000): 6 bytes [Y-2000, M, D, h, m, s] at [16..21]
+            int y = DahuaTimeCodec.BaseYear + frame.GetHeaderByte(16);
+            int mo = frame.GetHeaderByte(17);
+            int d = frame.GetHeaderByte(18);
+            int h = frame.GetHeaderByte(19);
+            int mi = frame.GetHeaderByte(20);
+            int s = frame.GetHeaderByte(21);
+
+            if (mo >= 1 && mo <= 12 &&
+                d >= 1 && d <= DateTime.DaysInMonth(y, mo) &&
+                h <= 23 && mi <= 59 && s <= 59)
+            {
+                return new DateTime(y, mo, d, h, mi, s, DateTimeKind.Unspecified);
+            }
+
+            // Fallback: 32-bit packed DH_TIME at [16..19] (legacy DVRs)
             uint packed = frame.GetHeaderUInt32(16);
             return DahuaTimeCodec.Decode(packed);
         }

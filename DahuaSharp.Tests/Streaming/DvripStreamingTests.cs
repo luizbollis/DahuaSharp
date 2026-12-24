@@ -49,12 +49,13 @@ namespace DahuaSharp.Tests.Streaming
 
             var start = DvripMediaProtocol.BuildRealPlayFrame(channel: 3, start: true, DvripStreamType.SubStream1);
             Assert.Equal(DvripCommand.RealPlay, start.Command);
-            Assert.Equal(3, start.GetHeaderByte(8));
-            Assert.Equal(0x00, start.GetHeaderByte(9));
-            Assert.Equal((byte)DvripStreamType.SubStream1, start.GetHeaderByte(10));
+            Assert.Equal(0x01, start.GetHeaderByte(3));
+            Assert.Equal(0x01, start.GetHeaderByte(8 + 3));
+            Assert.Equal(16, start.ExtraDataLength);
+            Assert.Equal((byte)DvripStreamType.SubStream1, start.ExtraData[3]);
 
             var stop = DvripMediaProtocol.BuildRealPlayFrame(channel: 3, start: false, DvripStreamType.SubStream1);
-            Assert.Equal(0x01, stop.GetHeaderByte(9));
+            Assert.Equal(0x00, stop.GetHeaderByte(8 + 3));
         }
 
         [Fact]
@@ -132,7 +133,7 @@ namespace DahuaSharp.Tests.Streaming
                     loginResp.SetHeaderInt32(16, 123);
                     await loginResp.WriteToAsync(controlStream);
 
-                    // Connection 2: Media sub-connection (0xf1 + 0x11 start -> 0xbc DHAV chunks -> 0x11 stop)
+                    // Connection 2: Media sub-connection (0xf1 + ACK -> receives 0xbc DHAV chunks)
                     using var mediaClient = await listener.AcceptTcpClientAsync();
                     using var mediaStream = mediaClient.GetStream();
 
@@ -143,13 +144,19 @@ namespace DahuaSharp.Tests.Streaming
                     Assert.Equal(1, bindReq.GetHeaderByte(13)); // channel 0 + 1
                     Assert.Equal((byte)DvripStreamType.SubStream1, bindReq.GetHeaderByte(14));
 
-                    var startReq = await DvripFrame.ReadFromAsync(mediaStream);
-                    Assert.Equal(DvripCommand.RealPlay, startReq.Command);
-                    Assert.Equal(0, startReq.GetHeaderByte(8));
-                    Assert.Equal(0x00, startReq.GetHeaderByte(9));
-                    Assert.Equal((byte)DvripStreamType.SubStream1, startReq.GetHeaderByte(10));
+                    // Reply with 0xf1 ACK on media socket
+                    var bindAck = new DvripFrame(DvripCommand.ConnectionRelationship);
+                    bindAck.SetHeaderInt32(8, 123);
+                    await bindAck.WriteToAsync(mediaStream);
 
-                    // Split DHAV stream across arbitrary 19-byte 0xbc media packets
+                    // 0x11 RealPlay START arrives on CONTROL socket!
+                    var startReq = await DvripFrame.ReadFromAsync(controlStream);
+                    Assert.Equal(DvripCommand.RealPlay, startReq.Command);
+                    Assert.Equal(0x01, startReq.GetHeaderByte(3));
+                    Assert.Equal(0x01, startReq.GetHeaderByte(8));
+                    Assert.Equal((byte)DvripStreamType.SubStream1, startReq.ExtraData[0]);
+
+                    // Split DHAV stream across arbitrary 19-byte 0xbc media packets on MEDIA socket
                     for (int offset = 0; offset < fullDhavStream.Length; offset += 19)
                     {
                         int len = Math.Min(19, fullDhavStream.Length - offset);
@@ -161,10 +168,10 @@ namespace DahuaSharp.Tests.Streaming
                     // Signal end of stream
                     await new DvripFrame(DvripCommand.MediaData).WriteToAsync(mediaStream);
 
-                    // Expect RealPlay stop
-                    var stopReq = await DvripFrame.ReadFromAsync(mediaStream);
+                    // Expect RealPlay STOP on CONTROL socket
+                    var stopReq = await DvripFrame.ReadFromAsync(controlStream);
                     Assert.Equal(DvripCommand.RealPlay, stopReq.Command);
-                    Assert.Equal(0x01, stopReq.GetHeaderByte(9));
+                    Assert.Equal(0x00, stopReq.GetHeaderByte(8));
                 });
 
                 await using var session = await DvripSession.ConnectAsync(IPAddress.Loopback.ToString(), port);

@@ -89,17 +89,24 @@ namespace DahuaSharp.Client
                 throw new InvalidOperationException("Session must be authenticated before opening a live media stream.");
             }
 
+            // 1. Bind secondary TCP connection with 0xf1 and wait for 0xf1 ACK
             var bindFrame = DvripMediaProtocol.BuildSubConnectionFrame(
                 LoginId,
                 DvripSubConnectionType.RealPlay,
                 channel,
                 streamType);
-            await mediaTransport.SendAsync(bindFrame, cancellationToken).ConfigureAwait(false);
+            var ackFrame = await mediaTransport.SendAndReceiveAsync(bindFrame, cancellationToken).ConfigureAwait(false);
+            if (ackFrame.Command != DvripCommand.ConnectionRelationship)
+            {
+                throw new ProtocolException(
+                    $"Expected 0xf1 sub-connection ACK, but received 0x{ackFrame.RawCommand:x2}.");
+            }
 
+            // 2. Send 0x11 RealPlay START on the CONTROL connection (media 0xbc frames arrive on mediaTransport)
             var startFrame = DvripMediaProtocol.BuildRealPlayFrame(channel, start: true, streamType);
-            await mediaTransport.SendAsync(startFrame, cancellationToken).ConfigureAwait(false);
+            await Transport.SendAsync(startFrame, cancellationToken).ConfigureAwait(false);
 
-            return new DvripMediaStream(mediaTransport, channel, streamType, ownsTransport);
+            return new DvripMediaStream(mediaTransport, Transport, channel, streamType, ownsTransport);
         }
     }
 }

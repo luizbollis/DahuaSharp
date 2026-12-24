@@ -71,13 +71,15 @@ namespace DahuaSharp.Examples
             DvripKeepAliveResult keepAlive = await session.KeepAliveAsync(ct);
             Console.WriteLine($"KeepAlive OK (LoginId={keepAlive.LoginId}, Flags=0x{keepAlive.StatusFlags:X2})");
 
-            Console.WriteLine("\n=== 2. Device Info, Channels & Clock (0xa4, 0xa8, 0xc6, 0x24, 0x60) ===");
+            Console.WriteLine("\n=== 2. Device Info, Channels & Clock (0xa4, 0xa8, 0xc6, 0x24, 0x60, 0xf6) ===");
+            string model = await session.GetDeviceTypeViaJsonRpcAsync(ct);
             string serial = await session.GetSerialNumberAsync(ct);
             string version = await session.GetSoftwareVersionAsync(ct);
             DvripVersionInfo buildInfo = await session.GetVersionInfoAsync(ct);
             var capabilities = await session.GetCapabilitiesAsync(ct);
             DateTime dvrClock = await session.GetTimeAsync(ct);
 
+            Console.WriteLine($"Model    : {model}");
             Console.WriteLine($"Serial   : {serial}");
             Console.WriteLine($"Version  : {version} (Build: {buildInfo.BuildDate:yyyy-MM-dd})");
             Console.WriteLine($"Clock    : {dvrClock:yyyy-MM-dd HH:mm:ss}");
@@ -148,18 +150,23 @@ namespace DahuaSharp.Examples
             // await session.GotoPresetAsync(channel, presetIndex: 1, ct);
             Console.WriteLine("PTZ helpers ready (StartPtzMoveAsync / StopPtzMoveAsync / GotoPresetAsync / SetPresetAsync / ClearPresetAsync).");
 
-            Console.WriteLine("\n=== 6. Binary Recording Query (0xa5) & Download (0xc2) ===");
+            Console.WriteLine("\n=== 6. Recording Search (0xf6 mediaFileFind / 0xa5) & Download (0xc2) ===");
             try
             {
                 DateTime from = DateTime.Today;
                 DateTime to = DateTime.Now;
-                var records = await session.QueryRecordsAsync(channel, from, to, DvripRecordType.All, ct);
+                var records = await session.FindRecordingsViaJsonRpcAsync(new DahuaRecordQuery
+                {
+                    Channel = channel,
+                    StartTime = from,
+                    EndTime = to
+                }, pageSize: 50, cancellationToken: ct);
                 Console.WriteLine($"Found {records.Count} recording segment(s) today on ch{channel}.");
 
                 if (records.Count > 0)
                 {
                     var first = records[0];
-                    Console.WriteLine($"  First: {first.StartTime:HH:mm:ss}..{first.EndTime:HH:mm:ss} ({first.LengthBytes:N0} B)");
+                    Console.WriteLine($"  First: {first.StartTime:HH:mm:ss}..{first.EndTime:HH:mm:ss} ({first.LengthBytes:N0} B) {first.FilePath}");
 
                     // Example download of first 15 seconds:
                     // await using var recOut = File.Create($"rec_ch{channel}.dav");

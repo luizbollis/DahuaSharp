@@ -56,10 +56,10 @@ namespace DahuaSharp.Recordings
         public static IReadOnlyList<DahuaRecordingInfo> ParseQueryRecordsResponse(DvripFrame frame)
         {
             if (frame == null) throw new ArgumentNullException(nameof(frame));
-            if (frame.Command != DvripCommand.QueryRecordResponse)
+            if (frame.Command != DvripCommand.QueryRecordResponse && frame.RawCommand != 0xb6)
             {
                 throw new ProtocolException(
-                    $"Expected QueryRecordResponse (0xb5), but received 0x{frame.RawCommand:x2}.");
+                    $"Expected QueryRecordResponse (0xb5/0xb6), but received 0x{frame.RawCommand:x2}.");
             }
 
             byte[] data = frame.ExtraData;

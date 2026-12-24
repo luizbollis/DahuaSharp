@@ -15,21 +15,24 @@ namespace DahuaSharp.Streaming
     /// </summary>
     public sealed class DvripMediaStream : IDisposable, IAsyncDisposable
     {
-        private readonly DvripTransport _transport;
-        private readonly bool _ownsTransport;
+        private readonly DvripTransport _mediaTransport;
+        private readonly DvripTransport _controlTransport;
+        private readonly bool _ownsMediaTransport;
         private bool _stopped;
         private bool _disposed;
 
         internal DvripMediaStream(
-            DvripTransport transport,
+            DvripTransport mediaTransport,
+            DvripTransport controlTransport,
             byte channel,
             DvripStreamType streamType,
-            bool ownsTransport = true)
+            bool ownsMediaTransport = true)
         {
-            _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+            _mediaTransport = mediaTransport ?? throw new ArgumentNullException(nameof(mediaTransport));
+            _controlTransport = controlTransport ?? mediaTransport;
             Channel = channel;
             StreamType = streamType;
-            _ownsTransport = ownsTransport;
+            _ownsMediaTransport = ownsMediaTransport;
         }
 
         public byte Channel { get; }
@@ -49,7 +52,7 @@ namespace DahuaSharp.Streaming
                 DvripFrame frame;
                 try
                 {
-                    frame = await _transport.ReceiveAsync(cancellationToken).ConfigureAwait(false);
+                    frame = await _mediaTransport.ReceiveAsync(cancellationToken).ConfigureAwait(false);
                 }
                 catch (EndOfStreamException)
                 {
@@ -96,7 +99,7 @@ namespace DahuaSharp.Streaming
         }
 
         /// <summary>
-        /// Sends the 0x11 RealPlay stop command on the media connection.
+        /// Sends the 0x11 RealPlay stop command on the control connection.
         /// </summary>
         public async Task StopAsync(CancellationToken cancellationToken = default)
         {
@@ -104,7 +107,7 @@ namespace DahuaSharp.Streaming
             _stopped = true;
 
             var stopFrame = DvripMediaProtocol.BuildRealPlayFrame(Channel, start: false, StreamType);
-            await _transport.SendAsync(stopFrame, cancellationToken).ConfigureAwait(false);
+            await _controlTransport.SendAsync(stopFrame, cancellationToken).ConfigureAwait(false);
         }
 
         private void ThrowIfDisposed()
@@ -116,9 +119,9 @@ namespace DahuaSharp.Streaming
         {
             if (_disposed) return;
             _disposed = true;
-            if (_ownsTransport)
+            if (_ownsMediaTransport)
             {
-                _transport.Dispose();
+                _mediaTransport.Dispose();
             }
         }
 
@@ -126,9 +129,9 @@ namespace DahuaSharp.Streaming
         {
             if (_disposed) return;
             _disposed = true;
-            if (_ownsTransport)
+            if (_ownsMediaTransport)
             {
-                await _transport.DisposeAsync().ConfigureAwait(false);
+                await _mediaTransport.DisposeAsync().ConfigureAwait(false);
             }
         }
     }

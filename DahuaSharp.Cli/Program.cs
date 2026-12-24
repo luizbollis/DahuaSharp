@@ -126,6 +126,16 @@ namespace DahuaSharp.Cli
             await using var session = await ConnectAndLoginDvripAsync(opts, ct).ConfigureAwait(false);
             Console.WriteLine($"LoginId   : {session.LoginId}");
             Console.WriteLine($"Channels  : {session.SessionInfo.ChannelCount}");
+            if (!string.IsNullOrEmpty(session.SessionInfo.MacAddress))
+            {
+                Console.WriteLine($"MAC       : {session.SessionInfo.MacAddress}");
+            }
+            try
+            {
+                string model = await session.GetDeviceTypeViaJsonRpcAsync(ct).ConfigureAwait(false);
+                if (!string.IsNullOrEmpty(model)) Console.WriteLine($"Model     : {model}");
+            }
+            catch { }
             Console.WriteLine($"Serial    : {await session.GetSerialNumberAsync(ct).ConfigureAwait(false)}");
             Console.WriteLine($"Software  : {await session.GetSoftwareVersionAsync(ct).ConfigureAwait(false)}");
             Console.WriteLine($"Clock     : {await session.GetTimeAsync(ct).ConfigureAwait(false):yyyy-MM-dd HH:mm:ss}");
@@ -287,10 +297,16 @@ namespace DahuaSharp.Cli
             }
 
             await using var session = await ConnectAndLoginDvripAsync(opts, ct).ConfigureAwait(false);
-            var recs = await session.QueryRecordsAsync(opts.Channel, from, to, cancellationToken: ct).ConfigureAwait(false);
+            var recs = await session.FindRecordingsViaJsonRpcAsync(new DahuaRecordQuery
+            {
+                Channel = opts.Channel,
+                StartTime = from,
+                EndTime = to
+            }, cancellationToken: ct).ConfigureAwait(false);
+            Console.WriteLine($"Found {recs.Count} recording(s) on ch{opts.Channel}:");
             foreach (var r in recs)
             {
-                Console.WriteLine($"ch{r.Channel} {r.StartTime:yyyy-MM-dd HH:mm:ss}..{r.EndTime:HH:mm:ss} {r.LengthBytes}B type={r.RecordType}");
+                Console.WriteLine($"  ch{r.Channel} {r.StartTime:yyyy-MM-dd HH:mm:ss}..{r.EndTime:HH:mm:ss} {r.LengthBytes:N0}B {r.FilePath}");
             }
             await session.LogoutAsync(ct).ConfigureAwait(false);
             return 0;

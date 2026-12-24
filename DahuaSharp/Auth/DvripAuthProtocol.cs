@@ -78,8 +78,8 @@ namespace DahuaSharp.Auth
             if (string.IsNullOrEmpty(realm)) throw new ArgumentException("Realm cannot be empty.", nameof(realm));
             if (string.IsNullOrEmpty(random)) throw new ArgumentException("Random challenge cannot be empty.", nameof(random));
 
-            // Verified against dhnetsdk.dll (0x10080839 lowercase MD5, 0x100865dd header[27]=0x06,
-            // 0x1008662f overwrites space after authHash with NUL: "{user}&&{authHash}\0Random:{clientNonce}\r\n\r\n")
+            // Verified against dhnetsdk.dll (0x100865dd header[27]=0x06, 0x1008662f NUL separator)
+            // and live Intelbras MHDX 1116 V4.000 (uppercase double-MD5: "{user}&&{authHash}\0Random:{clientNonce}\r\n\r\n")
             string authHash = DahuaPasswordHasher.ComputeDvripChallengeResponse(username, realm, random, password);
             int clientNonce = clientRandom ?? System.Random.Shared.Next(100000, int.MaxValue);
             string payload = $"{username}&&{authHash}\0Random:{clientNonce}\r\n\r\n";

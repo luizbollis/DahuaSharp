@@ -97,7 +97,7 @@ namespace DahuaSharp.Client
             var playbackFrame = DvripRecordProtocol.BuildPlaybackByTimeFrame(channel, startTime, endTime, mode);
             await mediaTransport.SendAsync(playbackFrame, cancellationToken).ConfigureAwait(false);
 
-            return new DvripMediaStream(mediaTransport, channel, DvripStreamType.Main, ownsTransport);
+            return new DvripMediaStream(mediaTransport, Transport, channel, DvripStreamType.Main, ownsTransport);
         }
 
         /// <summary>

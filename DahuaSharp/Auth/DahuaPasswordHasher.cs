@@ -79,19 +79,13 @@ namespace DahuaSharp.Auth
         }
 
         /// <summary>
-        /// Computes the lowercase double-MD5 response used by binary DVR-IP 0xa0 V4.x challenge-response
-        /// (verified against dhnetsdk.dll and Intelbras MHDX 1116 V4.000):
-        /// MD5_LOWER("{username}:{random}:{MD5_LOWER("{username}:{realm}:{password}")}").
+        /// Computes the uppercase double-MD5 response used by binary DVR-IP 0xa0 V4.x challenge-response
+        /// (verified live against Intelbras MHDX 1116 V4.000.00IB000.0):
+        /// MD5_UPPER("{username}:{random}:{MD5_UPPER("{username}:{realm}:{password}")}").
         /// </summary>
         public static string ComputeDvripChallengeResponse(string username, string realm, string random, string password)
         {
-            if (username == null) throw new ArgumentNullException(nameof(username));
-            if (realm == null) throw new ArgumentNullException(nameof(realm));
-            if (random == null) throw new ArgumentNullException(nameof(random));
-            if (password == null) throw new ArgumentNullException(nameof(password));
-
-            string ha1 = ComputeMd5LowerHex($"{username}:{realm}:{password}");
-            return ComputeMd5LowerHex($"{username}:{random}:{ha1}");
+            return ComputeDefaultResponse(username, realm, random, password);
         }
     }
 }
