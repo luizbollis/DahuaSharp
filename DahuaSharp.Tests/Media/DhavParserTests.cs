@@ -15,8 +15,8 @@ namespace DahuaSharp.Tests.Media
         {
             var ts = new DateTime(2026, 12, 24, 10, 35, 45, DateTimeKind.Unspecified);
             byte[] h264SpsIdr = { 0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x01, 0x65, 0x88 };
-            // Extended header: 0x80 (H264, 1280/8=160, 720/8=90) + 0x81 (H264, 25fps)
-            byte[] ext = { 0x80, 0x02, 160, 90, 0x81, 0x02, 25, 0x00 };
+            // Extended header: 0x80 (1280/8=160, 720/8=90) + 0x81 (gop=50, codec=0x08 H264, 25fps)
+            byte[] ext = { 0x80, 0x00, 160, 90, 0x81, 50, 0x08, 25 };
 
             byte[] raw = DhavFrame.BuildFrameBytes(
                 DhavFrameType.VideoIFrame,
@@ -53,10 +53,10 @@ namespace DahuaSharp.Tests.Media
         {
             var ts = new DateTime(2026, 12, 24, 10, 36, 0, DateTimeKind.Unspecified);
 
-            // 4K H.265 P-frame using 0x81 (codec 0x0c = H.265, 30fps) + 0x82 (3840x2160)
+            // 4K H.265 P-frame using 0x81 (gop=60, codec 0x0c = H.265, 30fps) + 0x82 (3840x2160)
             byte[] ext4k =
             {
-                0x81, 0x0c, 30, 0x00,
+                0x81, 60, 0x0c, 30,
                 0x82, 0x00, 0x00, 0x0f, 0x70, 0x08, 0x00, 0x00 // 3840 = 0x0F00, 2160 = 0x0870
             };
             byte[] hevcPayload = { 0x00, 0x00, 0x00, 0x01, 0x02, 0x01, 0xaa, 0xbb };
@@ -160,6 +160,31 @@ namespace DahuaSharp.Tests.Media
             Assert.Equal(i1.Concat(p2).ToArray(), videoOut.ToArray());
             Assert.Equal(a1, audioOut.ToArray());
             Assert.Equal(all, davOut.ToArray());
+        }
+
+        [Fact]
+        public void ParseVideoIFrame_RealDevice0x80_0x81_0x88_0x94ExtendedHeader_ExtractsH264AndFps()
+        {
+            var ts = new DateTime(2026, 12, 24, 11, 37, 0, DateTimeKind.Unspecified);
+            // Extended header layout from real V4 DVR sub-stream (704x480, H.264, 7fps)
+            byte[] ext =
+            {
+                0x80, 0x00, 0x58, 0x3c,
+                0x81, 0x0e, 0x08, 0x07,
+                0x88, 0x8f, 0xb5, 0x76, 0x05, 0x00, 0x00, 0x00,
+                0x94, 0x02, 0x00, 0x00
+            };
+            byte[] payload = { 0x00, 0x00, 0x00, 0x01, 0x67, 0x64, 0x00, 0x1e };
+            byte[] raw = DhavFrame.BuildFrameBytes(DhavFrameType.VideoIFrame, 0, 1, ts, 0, payload, ext);
+
+            var parser = new DhavStreamParser();
+            var frames = parser.Push(raw);
+
+            Assert.Single(frames);
+            Assert.Equal(DhavVideoCodec.H264, frames[0].VideoCodec);
+            Assert.Equal(704, frames[0].Width);
+            Assert.Equal(480, frames[0].Height);
+            Assert.Equal(7, frames[0].FrameRate);
         }
     }
 }

@@ -280,11 +280,11 @@ namespace DahuaSharp.Media
                         pos += 4;
                         break;
 
-                    case 0x81: // Playback/video codec & FPS (4 bytes: tag, codec, fps, reserved)
+                    case 0x81: // Playback/video codec & FPS (4 bytes: tag, gop/info, codec, fps)
                         if (rem < 4) return;
-                        var mapped = MapVideoCodec(ext[pos + 1]);
+                        var mapped = MapVideoCodec(ext[pos + 2]);
                         if (mapped != DhavVideoCodec.Unknown) videoCodec = mapped;
-                        if (ext[pos + 2] > 0) frameRate = ext[pos + 2];
+                        if (ext[pos + 3] > 0) frameRate = ext[pos + 3];
                         pos += 4;
                         break;
 
@@ -306,6 +306,11 @@ namespace DahuaSharp.Media
                         {
                             audioSampleRate = AudioSampleRateTable[srIdx];
                         }
+                        pos += 4;
+                        break;
+
+                    case 0x94: // 4-byte stream/frame flags (e.g. 94 02 00 00)
+                        if (rem < 4) return;
                         pos += 4;
                         break;
 
