@@ -15,13 +15,17 @@ namespace DahuaSharp.Client
         private readonly bool _ownsTransport;
         private bool _disposed;
 
-        public DvripSession(DvripTransport transport, bool ownsTransport = true)
+        public DvripSession(DvripTransport transport, bool ownsTransport = true, string host = null, int port = 37777)
         {
             Transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _ownsTransport = ownsTransport;
+            Host = host;
+            Port = port;
         }
 
         public DvripTransport Transport { get; }
+        public string Host { get; }
+        public int Port { get; }
 
         public DvripLoginResult SessionInfo { get; private set; }
 
@@ -37,7 +41,7 @@ namespace DahuaSharp.Client
         {
             var transport = await DvripTransport.ConnectAsync(host, port, timeout, cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
-            return new DvripSession(transport, ownsTransport: true);
+            return new DvripSession(transport, ownsTransport: true, host: host, port: port);
         }
 
         public async Task<DvripLoginResult> LoginAsync(

@@ -8,9 +8,4 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- Legacy uncompiled draft; will be replaced in Batch 7 with real 0xf1 implementation -->
-    <Compile Remove="Packets\ConnectionRelationshipRequest.cs" />
-  </ItemGroup>
-
 </Project>
