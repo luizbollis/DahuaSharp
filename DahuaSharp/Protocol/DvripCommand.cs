@@ -12,6 +12,7 @@ namespace DahuaSharp.Protocol
         LocalAlarmSet = 0x23,
         TimeManager = 0x24,
         ControlDevice = 0x60,
+        AlarmNotify = 0x68,
         Login = 0xa0,
         QueryWorkState = 0xa1,
         QueryConfig = 0xa3,

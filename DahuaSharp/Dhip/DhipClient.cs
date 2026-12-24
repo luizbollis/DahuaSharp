@@ -15,7 +15,7 @@ namespace DahuaSharp.Dhip
     /// Supports 2-step challenge-response authentication (Default double-MD5 / OldDigest / Basic),
     /// global.keepAlive, global.logout, and arbitrary JSON-RPC method invocation.
     /// </summary>
-    public sealed class DhipClient : IDisposable, IAsyncDisposable
+    public sealed partial class DhipClient : IDisposable, IAsyncDisposable
     {
         private readonly Stream _stream;
         private readonly TcpClient _tcpClient;
