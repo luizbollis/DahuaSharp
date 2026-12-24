@@ -10,7 +10,7 @@ namespace DahuaSharp.Client
     /// Modern asynchronous DVR-IP control session over TCP port 37777.
     /// Supports legacy, OldDigest, extended (> 8-char credentials), and 2-step challenge-response authentication.
     /// </summary>
-    public sealed class DvripSession : IDisposable, IAsyncDisposable
+    public sealed partial class DvripSession : IDisposable, IAsyncDisposable
     {
         private readonly bool _ownsTransport;
         private bool _disposed;
