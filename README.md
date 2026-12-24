@@ -11,6 +11,7 @@ Currently implemented:
 - `DHAV` media container parser & demuxer (`DhavStreamParser` + `DhavDemuxer`): incremental streaming parse, extended header metadata (H.264/H.265 resolution/FPS, G.711/PCM/AAC audio), automatic resync, and elementary stream / `.dav` extraction.
 - Live streaming & async snapshot over port 37777 (`DvripSession.OpenLiveStreamAsync`, `DvripMediaStream`, `GetSnapshotAsync`): secondary `0xf1` connection binding + `0x11` RealPlay (Main/Sub-stream) yielding `IAsyncEnumerable<DhavFrame>` from `0xbc` packets.
 - PTZ control & real-time events (`DvripPtzProtocol`, `DvripSession` PTZ helpers `0x12`, `DvripAlarmProtocol` `0x68`, and `DhipClient.AttachEventsAsync` / `ReadEventStreamAsync` via `eventManager.attach`).
+- Recordings search, playback & download (`DvripRecordProtocol` `0xa5`/`0xc2`, `DvripSession.QueryRecordsAsync` / `OpenPlaybackStreamAsync` / `DownloadRecordingAsync`, and `DhipClient.FindRecordingsAsync` via `mediaFileFind.*`).
 - Legacy `DvrClient` (channel titles and JPG snapshots over port 37777) and `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 #### [PT-BR]
@@ -24,6 +25,7 @@ Implementado atualmente:
 - Parser e demuxer de mídia `DHAV` (`DhavStreamParser` + `DhavDemuxer`): parsing incremental em stream, metadados estendidos (resolução/FPS H.264/H.265, áudio G.711/PCM/AAC), ressincronização automática e extração de Elementary Stream / `.dav`.
 - Streaming ao vivo e snapshot assíncrono na porta 37777 (`DvripSession.OpenLiveStreamAsync`, `DvripMediaStream`, `GetSnapshotAsync`): sub-conexão `0xf1` + `0x11` RealPlay (Main/Sub-stream) entregando `IAsyncEnumerable<DhavFrame>` a partir dos pacotes `0xbc`.
 - Controle PTZ e eventos em tempo real (`DvripPtzProtocol`, métodos PTZ `0x12` em `DvripSession`, notificações de alarme `0x68` em `DvripAlarmProtocol` e assinatura DHIP `eventManager.attach` em `DhipClient`).
+- Busca, playback e download de gravações (`DvripRecordProtocol` `0xa5`/`0xc2`, `DvripSession.QueryRecordsAsync` / `OpenPlaybackStreamAsync` / `DownloadRecordingAsync` e `DhipClient.FindRecordingsAsync` via `mediaFileFind.*`).
 - Clientes legados `DvrClient` (títulos de canais e snapshot JPG na porta 37777) e `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 Quick Example (Async DVR-IP Session):
