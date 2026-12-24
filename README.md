@@ -11,6 +11,7 @@ Features:
 - **DHAV streaming & demuxing** (`DhavStreamParser`, `DhavDemuxer`, `DvripMediaStream`): secondary `0xf1` connection + `0x11` RealPlay (Main/Sub-stream), `0xbc` media framing, incremental H.264/H.265/audio extraction, `.dav` output, and automatic resync.
 - **PTZ, alarms & recordings**: binary PTZ (`0x12`), alarm notifications (`0x68`), async snapshot (`0x11` → `0xbc`), binary record search (`0xa5`/`0xb5`), playback/download (`0xc2`).
 - **CLI utility (`DahuaSharp.Cli`)**: TaniDVR-style tool (`info`, `channels`, `snapshot`, `stream`, `ptz`, `events`, `records`, `download`, `demux`).
+- **Complete C# sample (`DahuaSharp.Examples`)**: runnable end-to-end walkthrough of all library APIs.
 - **Legacy compatibility**: `DvrClient` (port 37777) and `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 #### [PT-BR]
@@ -24,6 +25,7 @@ Recursos:
 - **Streaming e demux `DHAV`** (`DhavStreamParser`, `DhavDemuxer`, `DvripMediaStream`): sub-conexão `0xf1` + `0x11` RealPlay (Main/Sub-stream), pacotes `0xbc`, extração incremental H.264/H.265/áudio, gravação `.dav` e ressincronização automática.
 - **PTZ, alarmes e gravações**: PTZ binário (`0x12`), notificações de alarme (`0x68`), snapshot assíncrono (`0x11` → `0xbc`), busca binária (`0xa5`/`0xb5`) e playback/download (`0xc2`).
 - **Utilitário CLI (`DahuaSharp.Cli`)**: ferramenta no estilo TaniDVR (`info`, `channels`, `snapshot`, `stream`, `ptz`, `events`, `records`, `download`, `demux`).
+- **Exemplo completo em C# (`DahuaSharp.Examples`)**: projeto executável cobrindo todas as funções da biblioteca.
 - **Compatibilidade legada**: `DvrClient` (porta 37777) e `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 Quick Example (Async DVR-IP + Live DHAV Stream):
