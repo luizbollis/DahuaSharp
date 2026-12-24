@@ -8,6 +8,7 @@ Currently implemented:
 - Async DVR-IP session (`DvripSession`): `LegacyPlain`, `OldDigest` (8-char MD5), `Extended` (>8-char credentials), 2-step `ChallengeResponse` (double-MD5 `Default`), keep-alive (`0xa1`/`0xb1`), and logout (`0x0a`).
 - Device queries & control: system info (`0xa4`/`0xb4`: serial, software version, build info, capabilities), channel titles get/set (`0xa8`/`0xc6`), DVR clock get/set (`0x24` + `DahuaTimeCodec`), and reboot/shutdown (`0x60`).
 - DHIP JSON-RPC over TCP port 37777 (`DhipPacket` + `DhipClient`, including `0xf6` interoperability): 2-step `global.login` (`Default` / `OldDigest` / `Basic`), `global.keepAlive`, `global.logout`, and generic `InvokeAsync`.
+- `DHAV` media container parser & demuxer (`DhavStreamParser` + `DhavDemuxer`): incremental streaming parse, extended header metadata (H.264/H.265 resolution/FPS, G.711/PCM/AAC audio), automatic resync, and elementary stream / `.dav` extraction.
 - Legacy `DvrClient` (channel titles and JPG snapshots over port 37777) and `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 #### [PT-BR]
@@ -18,6 +19,7 @@ Implementado atualmente:
 - Sessão DVR-IP assíncrona (`DvripSession`): autenticação `LegacyPlain`, `OldDigest` (MD5 de 8 caracteres), `Extended` (credenciais > 8 caracteres), `ChallengeResponse` em 2 etapas (double-MD5 `Default`), keep-alive (`0xa1`/`0xb1`) e logout (`0x0a`).
 - Consultas e controle do dispositivo: informações do sistema (`0xa4`/`0xb4`: serial, versão, data de build, capacidades), leitura/edição de títulos de canais (`0xa8`/`0xc6`), leitura/ajuste do relógio (`0x24` + `DahuaTimeCodec`) e reboot/shutdown (`0x60`).
 - Protocolo DHIP (JSON-RPC sobre TCP porta 37777 em `DhipPacket` + `DhipClient`, com interoperabilidade `0xf6`): login em 2 etapas `global.login` (`Default` / `OldDigest` / `Basic`), `global.keepAlive`, `global.logout` e chamadas genéricas `InvokeAsync`.
+- Parser e demuxer de mídia `DHAV` (`DhavStreamParser` + `DhavDemuxer`): parsing incremental em stream, metadados estendidos (resolução/FPS H.264/H.265, áudio G.711/PCM/AAC), ressincronização automática e extração de Elementary Stream / `.dav`.
 - Clientes legados `DvrClient` (títulos de canais e snapshot JPG na porta 37777) e `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 Quick Example (Async DVR-IP Session):
