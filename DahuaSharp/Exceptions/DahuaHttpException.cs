@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.Serialization;
 
 namespace DahuaSharp
 {
@@ -14,10 +13,6 @@ namespace DahuaSharp
         }
 
         public DahuaHttpException(string message, Exception innerException) : base(message, innerException)
-        {
-        }
-
-        protected DahuaHttpException(SerializationInfo info, StreamingContext context) : base(info, context)
         {
         }
     }

@@ -1,40 +1,38 @@
-﻿using System;
-using System.Linq;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.IO;
+﻿using System.IO;
 using DahuaSharp.Packets;
+using Xunit;
 
 namespace DahuaSharp.Tests
 {
-    [TestClass]
     public class UnitTest1
     {
-        [TestMethod]
-        public void CaptureRequest_1()
+        [Fact]
+        public void CaptureRequest_SerializesExpectedBytes()
         {
-            var bytes = new byte[]{ 0x11, 0x00, 0x00, 0x00, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            var expected = new byte[]
+            {
+                0x11, 0x00, 0x00, 0x00, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x01,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00 };
+                0x00, 0x00, 0x00
+            };
 
-            CaptureRequest r = new CaptureRequest(1);
-            byte[] bytes2;
+            var request = new CaptureRequest(1);
+            byte[] actual;
 
             using (var ms = new MemoryStream())
             {
-
-                r.Serialize(ms);
+                request.Serialize(ms);
                 ms.Position = 0;
 
-                bytes2 = ms.ToArray();
+                actual = ms.ToArray();
 
-                var d = BinarySerializer.Deserialize<CaptureRequest>(ms);
+                var deserialized = BinarySerializer.Deserialize<CaptureRequest>(ms);
+                Assert.Equal(0x11, deserialized.Header);
             }
 
-
-
-            CollectionAssert.AreEqual(bytes, bytes2);
+            Assert.Equal(expected, actual);
         }
     }
 }
