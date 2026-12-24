@@ -1,20 +1,42 @@
 # DahuaSharp
+
 #### [EN]
-Small C# library to access Dahua DVRs, it also works with Intelbras DVRs.
-Currently, it's only possible to get the channels names and make a JPG snapshot of the recording.
+Lightweight .NET 8 C# library for Dahua and Intelbras DVRs over the binary DVR-IP protocol (TCP port 37777) and HTTP CGI.
+
+Currently implemented:
+- 32-byte header + `ExtraData` DVR-IP framing (`DvripFrame`) and async TCP transport (`DvripTransport`).
+- Async DVR-IP session (`DvripSession`): `LegacyPlain`, `OldDigest` (8-char MD5), `Extended` (>8-char credentials), 2-step `ChallengeResponse` (double-MD5 `Default`), keep-alive (`0xa1`/`0xb1`), and logout (`0x0a`).
+- Legacy `DvrClient` (channel titles and JPG snapshots over port 37777) and `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
 
 #### [PT-BR]
-Biblioteca em C# para acessar DVRs da Dahua, que são vendidos no Brasil como Intelbras.
-Atualmente, só é possível pegar os nomes dos canais e fazer uma captura em JPG da gravação.
+Biblioteca leve em C# (.NET 8) para acesso a DVRs Dahua e Intelbras via protocolo binário DVR-IP (TCP porta 37777) e HTTP CGI.
 
-Quick Example:
+Implementado atualmente:
+- Framing DVR-IP (cabeçalho de 32 bytes + `ExtraData` em `DvripFrame`) e transporte TCP assíncrono (`DvripTransport`).
+- Sessão DVR-IP assíncrona (`DvripSession`): autenticação `LegacyPlain`, `OldDigest` (MD5 de 8 caracteres), `Extended` (credenciais > 8 caracteres), `ChallengeResponse` em 2 etapas (double-MD5 `Default`), keep-alive (`0xa1`/`0xb1`) e logout (`0x0a`).
+- Clientes legados `DvrClient` (títulos de canais e snapshot JPG na porta 37777) e `HttpDvrClient` (`cgi-bin/snapshot.cgi`).
+
+Quick Example (Async DVR-IP Session):
 ```csharp
-var c = new DvrClient("192.168.13.37");
-c.Connect();
-c.Login("admin", "admin");
-String[] channels = c.GetChannelsTitles();
-byte[] b = c.GetSnapshot(0);
+await using var session = await DvripSession.ConnectAsync("192.168.13.37", 37777);
+var login = await session.LoginAsync("admin", "admin", DvripLoginMode.Auto);
+var status = await session.KeepAliveAsync();
+await session.LogoutAsync();
 ```
 
+Legacy Example:
+```csharp
+using var client = new DvrClient("192.168.13.37");
+client.Connect();
+client.Login("admin", "admin");
+string[] channels = client.GetChannelsTitles();
+byte[] jpg = client.GetSnapshot(0);
+client.Logout();
+```
+
+Build & Test:
+```bash
+dotnet test DahuaSharp.sln
+```
 
 Inspired by TaniDvr (http://tanidvr.sourceforge.net)
