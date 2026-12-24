@@ -24,6 +24,8 @@ namespace DahuaSharp.Auth
         // Optional key:value metadata parsed from ExtraData (modern V4.x firmwares)
         public string Realm { get; init; }
         public string Random { get; init; }
+        public string Authorization { get; init; }
+        public string MacAddress { get; init; }
         public string DeviceClass { get; init; }
         public string DeviceTypeName { get; init; }
         public int? LockLeftTimeSeconds { get; init; }

@@ -121,7 +121,7 @@ namespace DahuaSharp.Tests.Auth
             const string pass = "MHDX3108@Pass!";
             const string realm = "Login to PA2HA04002996";
             const string random = "987654321";
-            string expectedAuth = DahuaPasswordHasher.ComputeDefaultResponse(user, realm, random, pass);
+            string expectedAuth = DahuaPasswordHasher.ComputeDvripChallengeResponse(user, realm, random, pass);
 
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
@@ -145,10 +145,11 @@ namespace DahuaSharp.Tests.Auth
                     challenge.SetHeaderByte(8, 0x01); // requires challenge
                     await challenge.WriteToAsync(stream);
 
-                    // Step 2: client replies with Authorization:<hash>
+                    // Step 2: client replies with "{user}&&{lowercaseHash}\0Random:{clientNonce}\r\n\r\n" and hdr[27]=0x06
                     var step2 = await DvripFrame.ReadFromAsync(stream);
                     Assert.Equal(DvripCommand.Login, step2.Command);
-                    Assert.Contains($"Authorization:{expectedAuth}", step2.GetExtraDataString(Encoding.UTF8));
+                    Assert.Equal(0x06, step2.GetHeaderByte(27));
+                    Assert.StartsWith($"{user}&&{expectedAuth}\0Random:", step2.GetExtraDataString(Encoding.UTF8));
 
                     var ok = new DvripFrame(
                         DvripCommand.LoginResponse,

@@ -113,15 +113,9 @@ namespace DahuaSharp.Client
                     return DvripAuthProtocol.BuildExtendedLoginFrame(username, password, useOldDigest: false);
 
                 case DvripLoginMode.ChallengeResponse:
-                    return DvripAuthProtocol.BuildChallengeInitFrame(username);
-
                 case DvripLoginMode.Auto:
                 default:
-                    if (username.Length > 8 || password.Length > 8)
-                    {
-                        return DvripAuthProtocol.BuildExtendedLoginFrame(username, password, useOldDigest: false);
-                    }
-                    return DvripAuthProtocol.BuildLegacyLoginFrame(username, password, useOldDigest: false);
+                    return DvripAuthProtocol.BuildChallengeInitFrame(username);
             }
         }
 

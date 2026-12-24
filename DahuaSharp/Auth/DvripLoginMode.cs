@@ -48,6 +48,7 @@ namespace DahuaSharp.Auth
         SubConnectionFailed = 8,
         MainConnectionFailed = 9,
         ConnectionLimitExceeded = 10,
+        ChallengeRequired = 14,
         Unknown = 255
     }
 }
