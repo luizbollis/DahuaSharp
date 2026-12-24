@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DahuaSharp\DahuaSharp.csproj" />
+    <ProjectReference Include="..\DahuaSharp.Cli\DahuaSharp.Cli.csproj" />
   </ItemGroup>
 
 </Project>

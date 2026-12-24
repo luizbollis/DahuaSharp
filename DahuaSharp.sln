@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DahuaSharp", "DahuaSharp\Da
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DahuaSharp.Tests", "DahuaSharp.Tests\DahuaSharp.Tests.csproj", "{3C03691A-A323-43CF-9104-B4539ABD96E2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DahuaSharp.Cli", "DahuaSharp.Cli\DahuaSharp.Cli.csproj", "{7F51A4D9-42D1-4D8C-9E3A-6A8B2B1C9E11}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{3C03691A-A323-43CF-9104-B4539ABD96E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3C03691A-A323-43CF-9104-B4539ABD96E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3C03691A-A323-43CF-9104-B4539ABD96E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F51A4D9-42D1-4D8C-9E3A-6A8B2B1C9E11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F51A4D9-42D1-4D8C-9E3A-6A8B2B1C9E11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F51A4D9-42D1-4D8C-9E3A-6A8B2B1C9E11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F51A4D9-42D1-4D8C-9E3A-6A8B2B1C9E11}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
