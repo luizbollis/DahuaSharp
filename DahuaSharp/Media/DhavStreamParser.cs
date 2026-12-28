@@ -288,10 +288,10 @@ namespace DahuaSharp.Media
                         pos += 4;
                         break;
 
-                    case 0x82: // High-resolution video dimensions (8 bytes: tag, 0, w LE16, h LE16, ...)
+                    case 0x82: // High-resolution video dimensions (8 bytes: tag, 3 reserved bytes, w LE16, h LE16)
                         if (rem < 8) return;
-                        int w16 = BinaryPrimitives.ReadUInt16LittleEndian(ext.Slice(pos + 2, 2));
-                        int h16 = BinaryPrimitives.ReadUInt16LittleEndian(ext.Slice(pos + 4, 2));
+                        int w16 = BinaryPrimitives.ReadUInt16LittleEndian(ext.Slice(pos + 4, 2));
+                        int h16 = BinaryPrimitives.ReadUInt16LittleEndian(ext.Slice(pos + 6, 2));
                         if (w16 > 0) width = w16;
                         if (h16 > 0) height = h16;
                         pos += 8;

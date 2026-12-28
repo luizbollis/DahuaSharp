@@ -53,11 +53,11 @@ namespace DahuaSharp.Tests.Media
         {
             var ts = new DateTime(2026, 12, 24, 10, 36, 0, DateTimeKind.Unspecified);
 
-            // 4K H.265 P-frame using 0x81 (gop=60, codec 0x0c = H.265, 30fps) + 0x82 (3840x2160)
+            // 4K H.265 P-frame using 0x81 (gop=60, codec 0x0c = H.265, 30fps) + 0x82 (3840x2160 at +4/+6)
             byte[] ext4k =
             {
                 0x81, 60, 0x0c, 30,
-                0x82, 0x00, 0x00, 0x0f, 0x70, 0x08, 0x00, 0x00 // 3840 = 0x0F00, 2160 = 0x0870
+                0x82, 0x00, 0x00, 0x00, 0x00, 0x0f, 0x70, 0x08 // 3840 = 0x0F00, 2160 = 0x0870
             };
             byte[] hevcPayload = { 0x00, 0x00, 0x00, 0x01, 0x02, 0x01, 0xaa, 0xbb };
             byte[] videoRaw = DhavFrame.BuildFrameBytes(DhavFrameType.VideoPFrame, 0, 1, ts, 33, hevcPayload, ext4k);
@@ -185,6 +185,30 @@ namespace DahuaSharp.Tests.Media
             Assert.Equal(704, frames[0].Width);
             Assert.Equal(480, frames[0].Height);
             Assert.Equal(7, frames[0].FrameRate);
+        }
+
+        [Fact]
+        public void ParseVideoIFrame_RealNvr0x82HighResH265Header_Extracts2560x1440AndHevc()
+        {
+            var ts = new DateTime(2026, 12, 28, 8, 19, 0, DateTimeKind.Unspecified);
+            // Extended header layout from real 4MP H.265 NVR stream (2560x1440, H.265, 30fps)
+            byte[] ext =
+            {
+                0x82, 0x00, 0x00, 0x00, 0x00, 0x0a, 0xa0, 0x05,
+                0x81, 0x3c, 0x0c, 0x1e,
+                0x88, 0xb7, 0x20, 0x38, 0xe5, 0x00, 0x00, 0x00
+            };
+            byte[] payload = { 0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0c, 0x01 };
+            byte[] raw = DhavFrame.BuildFrameBytes(DhavFrameType.VideoIFrame, 0, 1, ts, 0, payload, ext);
+
+            var parser = new DhavStreamParser();
+            var frames = parser.Push(raw);
+
+            Assert.Single(frames);
+            Assert.Equal(DhavVideoCodec.H265, frames[0].VideoCodec);
+            Assert.Equal(2560, frames[0].Width);
+            Assert.Equal(1440, frames[0].Height);
+            Assert.Equal(30, frames[0].FrameRate);
         }
     }
 }

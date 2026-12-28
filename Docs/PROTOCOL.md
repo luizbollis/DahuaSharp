@@ -102,7 +102,11 @@ Live video streaming uses **two TCP connections**:
    - Sends `0xf1` (`ConnectionRelationship`) with `hdr[8..11] = LoginId`, `hdr[12] = subConnectionType` (`0x01`=RealPlay, `0x02`=Playback, `0x03`=Download), `hdr[13] = channel + 1` (1-based), `hdr[14] = streamType` (`0`=Main, `1`=SubStream1, `2`=SubStream2).
    - Waits for the 32-byte `0xf1` ACK from the DVR.
 3. **Start stream on the control connection**:
-   - Sends `0x11` (`hdr[3]=0x01`, `hdr[8+ch]=0x01` for channels `0..15`, optional 16-byte `ExtraData` carrying `streamType` at `[ch]` for sub-streams).
+   - **Channels `0..15`**: Sends `0x11` (`hdr[3]=0x01`, `hdr[8+ch]=0x01`, optional 16-byte `ExtraData` carrying `streamType` at `[ch]` for sub-streams).
+   - **Channels `>= 16` (32/64-channel NVRs)**: Sends `0x11` (`hdr[3]=0x01`, `hdr[26]=0x08`) with ASCII `ExtraData`:
+     ```text
+     ChannelName:{channel}\r\nStream:{streamType}\r\nOperate:{1|0}\r\nProtocol:tcp\r\n\r\n
+     ```
 4. **Media delivery**:
    - The DVR streams `0xbc` (`MediaData`) frames on the **media socket**, whose `ExtraData` carries a continuous **DHAV** byte stream.
 5. **Stop stream**:
@@ -142,7 +146,7 @@ Each DHAV frame is wrapped by a 24-byte header, variable-length extended headers
 |---:|---:|---|
 | `0x80` | 4 | `[0x80, reserved/codec, width/8, height/8]` |
 | `0x81` | 4 | `[0x81, gop/info, videoCodec, frameRate]` (`0x02`/`0x08`=H.264, `0x0c`=H.265, `0x01`=MPEG4, `0x03`=MJPEG, `0x04`=MPEG2) |
-| `0x82` | 8 | `[0x82, 0x00, width LE16, height LE16, ...]` (for >2040px / 4K streams) |
+| `0x82` | 8 | `[0x82, 0x00, 0x00, 0x00, width LE16, height LE16]` (for >2040px / 4MP / 4K streams, e.g. `2560x1440` H.265) |
 | `0x83` | 4 | `[0x83, channels, audioCodec, sampleRateIndex]` (`0x07`/`0x0e`=G.711A, `0x0a`/`0x16`=G.711U, `0x1a`=AAC, `0x1c`=PCM, `0x15`=ADPCM) |
 | `0x88` | 8 | 8-byte metadata block (common on I-frames) |
 | `0x94` | 4 | 4-byte stream/frame flags |
@@ -166,3 +170,12 @@ Dahua/Intelbras devices expose JSON-RPC methods (`magicBox.getDeviceType`, `magi
 2. **Standalone `DHIP` (`DhipClient`)**:
    - Uses a 32-byte `0x20 00 00 00 "DHIP"` header (`DhipPacket`) directly on TCP `37777` without prior `0xa0` login, authenticating via 2-step `global.login`.
    - `DhipPacket.ToDvripF6Frame()` and `DhipPacket.FromDvripF6Frame()` convert seamlessly between both formats.
+
+---
+
+## 7. Live-Tested Compatibility Matrix
+
+| Device | Firmware | Auth `0xa0` V4 | Info / Channels / Clock | Snapshot `0x11` | Live Stream `0xf1`+`0x11` (ch0–15 / ch16+) | DHAV Demux | Recordings (`0xf6`) |
+|---|---|---|---|---|---|---|---|
+| Intelbras **MHDX 1116** (18 ch XVR) | `4.000.00IB000.0` | ✅ | ✅ (18 ch) | ✅ | ✅ (H.264 Main/Sub) | ✅ (`0x80`/`0x81`/`0x94`) | ✅ |
+| Intelbras **NVD 3332** (32 ch NVR) | `4.001.00IB001.0.R` | ✅ | ✅ (32 ch) | ✅ (ch0 & ch18) | ✅ (ch0 H.265 2560×1440 & ch18 Sub) | ✅ (`0x82`/`0x81` HEVC) | ✅ |

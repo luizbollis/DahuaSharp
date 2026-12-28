@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using DahuaSharp.Protocol;
 
 namespace DahuaSharp.Streaming
@@ -69,13 +70,13 @@ namespace DahuaSharp.Streaming
         {
             if (channel >= 16)
             {
-                // Channels 0..15 map directly into header[8..23]; extended channels use ExtraData map
-                var extLarge = new byte[channel + 1];
-                extLarge[channel] = (byte)streamType;
-                var frameLarge = new DvripFrame(DvripCommand.RealPlay, extLarge);
+                // Channels >= 16 use ASCII ExtraData with header[26]=0x08
+                // (verified against dhnetsdk.dll 0x1009add3 and live 32-channel Intelbras NVD 3332 V4.001)
+                string payload =
+                    $"ChannelName:{channel}\r\nStream:{(byte)streamType}\r\nOperate:{(start ? 1 : 0)}\r\nProtocol:tcp\r\n\r\n";
+                var frameLarge = new DvripFrame(DvripCommand.RealPlay, Encoding.ASCII.GetBytes(payload));
                 frameLarge.SetHeaderByte(3, 0x01);
-                frameLarge.SetHeaderByte(8, start ? (byte)0x01 : (byte)0x00);
-                frameLarge.SetHeaderByte(9, channel);
+                frameLarge.SetHeaderByte(26, 0x08);
                 return frameLarge;
             }
 

@@ -59,6 +59,20 @@ namespace DahuaSharp.Tests.Streaming
         }
 
         [Fact]
+        public void BuildRealPlayFrame_Channel16OrHigher_UsesHeader26AndAsciiChannelNamePayload()
+        {
+            var start = DvripMediaProtocol.BuildRealPlayFrame(channel: 18, start: true, DvripStreamType.SubStream1);
+            Assert.Equal(DvripCommand.RealPlay, start.Command);
+            Assert.Equal(0x01, start.GetHeaderByte(3));
+            Assert.Equal(0x08, start.GetHeaderByte(26));
+            Assert.Equal("ChannelName:18\r\nStream:1\r\nOperate:1\r\nProtocol:tcp\r\n\r\n", start.GetExtraDataString());
+
+            var stop = DvripMediaProtocol.BuildRealPlayFrame(channel: 18, start: false, DvripStreamType.SubStream1);
+            Assert.Equal(0x08, stop.GetHeaderByte(26));
+            Assert.Equal("ChannelName:18\r\nStream:1\r\nOperate:0\r\nProtocol:tcp\r\n\r\n", stop.GetExtraDataString());
+        }
+
+        [Fact]
         public async Task GetSnapshotAsync_ReassemblesMultiChunkJpeg_OverLoopbackTcp()
         {
             byte[] jpegPart1 = { 0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10 };
